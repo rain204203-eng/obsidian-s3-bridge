@@ -3,7 +3,7 @@ import { ApplyJournal, type Edit, type JournalRole } from './journal';
 import { byteHash, checkCancelled, children, decode, locate, parentOf, readExact, replaceByRename, UnsafePath, type RawVault } from './filesystem';
 import { CONFIG_PREFIX, validateLogicalPath, validatePluginId, validateVaultPath } from './paths';
 import { isSha256Id, PLUGINS_PREFIX } from './protocol';
-import { fixedPathAllowed, GENERAL_CONFIG, PLUGIN_ID, portableKey, type VaultScope } from './settings';
+import { fixedPathAllowed, GENERAL_CONFIG, portableKey, type VaultScope } from './settings';
 import { hashUnit, manifestFromBytes, recoveryPath, validateUnitManifest, type FileBytes } from './units';
 
 export type { RawVault } from './filesystem';
@@ -226,7 +226,7 @@ export class VaultAdapter implements LocalPort {
         checkCancelled(signal);
         const id = directory.slice(this.pluginsDir.length + 1);
         try { validatePluginId(id); } catch { continue; }
-        if (portableKey(id) === PLUGIN_ID || !fixedPathAllowed(`${PLUGINS_PREFIX}${id}/manifest.json`, this.configDir)) continue;
+        if (!fixedPathAllowed(`${PLUGINS_PREFIX}${id}/manifest.json`, this.configDir)) continue;
         const unit = `plugin:${id}`;
         if (this.scope.enabled.pluginInstall) record(unit, await this.pluginSnapshot(unit, signal));
         const data = `${PLUGINS_PREFIX}${id}/data.json`;

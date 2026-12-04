@@ -65,7 +65,7 @@ async function matchingFiles(dir, extension) {
 
 const manifest = JSON.parse(await readFile('manifest.json', 'utf8'));
 const { id, version } = manifest;
-if (id !== 's3-bridge' || !/^\d+\.\d+\.\d+$/.test(version)) throw new Error('Invalid release manifest');
+if (id !== 's-three-bridge' || !/^\d+\.\d+\.\d+$/.test(version)) throw new Error('Invalid release manifest');
 const install = ['main.js', 'manifest.json', 'styles.css', 'README.md', 'LICENSE', 'THIRD-PARTY-NOTICES.txt', 'docs/ACCEPTANCE.zh-CN.md'];
 const source = ['.gitignore', 'package.json', 'package-lock.json', 'tsconfig.json', 'esbuild.config.mjs', 'manifest.json', 'versions.json', 'styles.css',
   'README.md', 'LICENSE', 'THIRD-PARTY-NOTICES.txt', 'scripts/package.mjs', ...await matchingFiles('docs', '.md'),

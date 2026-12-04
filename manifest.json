@@ -1,7 +1,7 @@
 {
-  "id": "s3-bridge",
+  "id": "s-three-bridge",
   "name": "S3 Bridge",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "minAppVersion": "1.6.0",
   "description": "Sync notes, attachments, and other plugins through your S3-compatible storage.",
   "author": "rain204203-eng",

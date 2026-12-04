@@ -8,7 +8,8 @@ import type { LocalApply } from '../src/engine';
 
 const note = 'paper.md';
 const cfg = '.custom';
-const own = `${cfg}/plugins/s3-bridge`;
+const own = `${cfg}/plugins/s-three-bridge`;
+const legacyOwn = `${cfg}/plugins/s3-bridge`;
 const installed = `${cfg}/plugins/example`;
 const logical = '@config/plugins/example/';
 const id = '3'.repeat(64);
@@ -98,6 +99,30 @@ describe('Obsidian filesystem boundary', () => {
     expect(decoder.decode(await local.read(`${logical}data.json`))).toBe('{"otherPluginData":true}');
   });
 
+  it('does not scan install files or credentials from either bridge folder', async () => {
+    const { fs, newAdapter } = setup();
+    for (const folder of [own, legacyOwn]) {
+      fs.add(`${folder}/main.js`, 'bridge code');
+      fs.add(`${folder}/manifest.json`, '{}');
+      fs.add(`${folder}/data.json`, 'local credentials');
+    }
+    fs.add(note, 'regular note');
+    const local = newAdapter();
+    expect((await local.scan()).map(({ unit }) => unit)).toEqual(['file:paper.md']);
+    await expect(local.read('@config/plugins/s-three-bridge/data.json')).rejects.toThrow();
+    await expect(local.read('@config/plugins/s3-bridge/data.json')).rejects.toThrow();
+  });
+
+  it('writes and reopens receipts in the current plugin folder', async () => {
+    const { fs, newAdapter } = setup();
+    expect(await newAdapter().apply(change('file:paper.md', null, { [note]: 'downloaded' }))).toBe(true);
+    expect(fs.text(`${own}/sync-journal/receipts/${id}`)).toBe(id);
+    expect(fs.text(`${legacyOwn}/sync-journal/receipts/${id}`)).toBeUndefined();
+    const local = newAdapter();
+    await local.recover();
+    expect(await local.isApplied(id)).toBe(true);
+  });
+
   it('skips a whole installation if one file is excluded or too large', async () => {
     const { fs, newAdapter } = setup({ exclusions: '@config/plugins/example/private.txt' });
     fs.add(`${installed}/main.js`, 'valid main');
@@ -172,7 +197,7 @@ describe('Obsidian filesystem boundary', () => {
   it('rejects incoming plugin files under the bridge itself and ignores enabled state', async () => {
     const { fs, newAdapter } = setup();
     const local = newAdapter();
-    const self = '@config/plugins/s3-bridge/data.json';
+    const self = '@config/plugins/s-three-bridge/data.json';
     const enabled = '@config/community-plugins.json';
     expect(await local.apply(change(`file:${self}`, null, { [self]: 'unsafe' }))).toBe(false);
     expect(await local.apply(change(`file:${enabled}`, null, { [enabled]: 'unsafe' }))).toBe(false);

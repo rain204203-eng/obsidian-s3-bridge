@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_SETTINGS, PluginData, makeScope, parseSettings, redactError, toS3Config } from '../src/settings';
 import type { SyncState } from '../src/engine';
 import { s3RemoteIdentity } from '../src/s3';
+import { manifestFromBytes } from '../src/units';
+import { utf8 } from '../src/crypto';
 
 const configured = { ...DEFAULT_SETTINGS, endpoint: 'https://s3.example.test', bucket: 'notebooks',
   accessKeyId: 'public-id', secretAccessKey: 'sensitive-+/secret', sessionToken: 'short secret token' };
@@ -34,6 +36,18 @@ describe('local plugin settings and state', () => {
     expect(s.includes('file:notes/paper.md', null)).toBe(true);
     expect(s.includes('file:@config/hotkeys.json', null)).toBe(true);
     expect(makeScope(DEFAULT_SETTINGS, '.first').identity).not.toBe(makeScope(DEFAULT_SETTINGS, '.second').identity);
+  });
+
+  it('blocks remote live revisions and tombstones for both bridge folder IDs and their case aliases', () => {
+    const scope = makeScope({ ...DEFAULT_SETTINGS, pluginInstall: true, pluginData: true }, '.custom');
+    for (const id of ['s3-bridge', 's-three-bridge', 'S3-Bridge', 'S-THREE-Bridge']) {
+      const dir = `@config/plugins/${id}`;
+      for (const [unit, path] of [[`file:${dir}/data.json`, `${dir}/data.json`], [`plugin:${id}`, `${dir}/main.js`]]) {
+        expect(scope.includes(unit, manifestFromBytes(new Map([[path, utf8('protected')]]))), unit).toBe(false);
+        expect(scope.includes(unit, null), unit).toBe(false);
+      }
+    }
+    expect(DEFAULT_SETTINGS.prefix).toBe('s3-bridge');
   });
 
   it('serializes interleaved settings and state writes and preserves baseline across credential rotation', async () => {

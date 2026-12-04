@@ -6,7 +6,9 @@ import { type S3Config, s3RemoteIdentity } from './s3';
 import { parseSyncState, type SyncState } from './state';
 import { isRecoveryPath } from './units';
 
-export const PLUGIN_ID = 's3-bridge';
+export const PLUGIN_ID = 's-three-bridge';
+// The legacy directory can still hold credentials and must stay outside synchronization.
+const BRIDGE_PLUGIN_IDS = new Set([PLUGIN_ID, 's3-bridge']);
 export const GENERAL_CONFIG = [
   'app.json', 'appearance.json', 'hotkeys.json', 'backlink.json', 'bookmarks.json', 'canvas.json',
   'command-palette.json', 'daily-notes.json', 'graph.json', 'note-composer.json', 'page-preview.json',
@@ -134,7 +136,7 @@ export function fixedPathAllowed(path: string, configDir: string): boolean {
   }
   if (path.startsWith(PLUGINS_PREFIX)) {
     const [id, ...rest] = path.slice(PLUGINS_PREFIX.length).split('/');
-    return Boolean(id && rest.length && portableKey(id) !== PLUGIN_ID && ![id, ...rest].map(portableKey).some(isRestrictedPart));
+    return Boolean(id && rest.length && !BRIDGE_PLUGIN_IDS.has(portableKey(id)) && ![id, ...rest].map(portableKey).some(isRestrictedPart));
   }
   return GENERAL_CONFIG.includes(path.slice(CONFIG_PREFIX.length));
 }
