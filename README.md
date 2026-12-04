@@ -4,7 +4,7 @@ Two-way S3 sync for notes, attachments, community plugin installations and setti
 
 通过 S3 兼容存储在 Obsidian 桌面端和手机之间双向同步笔记、附件，以及选择同步的社区插件和 Obsidian 配置。第一次连接时合并现有文件。两台设备离线修改同一项时会保留冲突版本，并在同步状态中显示副本位置。
 
-从 [GitHub Releases](https://github.com/ovorain/obsidian-s3-bridge/releases/latest) 下载安装包。社区目录尚未完成上架，当前请按下方步骤手动安装。问题反馈请使用 [GitHub Issues](https://github.com/ovorain/obsidian-s3-bridge/issues)。
+从 [GitHub Releases](https://github.com/rain204203-eng/obsidian-s3-bridge/releases/latest) 下载安装包。社区目录尚未完成上架，当前请按下方步骤手动安装。问题反馈请使用 [GitHub Issues](https://github.com/rain204203-eng/obsidian-s3-bridge/issues)。
 
 ## Network and privacy
 

@@ -1,10 +1,10 @@
 {
   "id": "s3-bridge",
   "name": "S3 Bridge",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "minAppVersion": "1.6.0",
   "description": "Sync notes, attachments, and other plugins through your S3-compatible storage.",
-  "author": "ovorain",
-  "authorUrl": "https://github.com/ovorain",
+  "author": "rain204203-eng",
+  "authorUrl": "https://github.com/rain204203-eng",
   "isDesktopOnly": false
 }

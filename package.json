@@ -1,12 +1,12 @@
 {
   "name": "obsidian-s3-bridge",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
-  "author": "ovorain",
+  "author": "rain204203-eng",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/ovorain/obsidian-s3-bridge.git"
+    "url": "https://github.com/rain204203-eng/obsidian-s3-bridge.git"
   },
   "description": "Cross-platform S3 sync for Obsidian notes, attachments and community plugins",
   "scripts": {
